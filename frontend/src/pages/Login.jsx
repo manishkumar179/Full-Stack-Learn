@@ -1,0 +1,115 @@
+import { useState, useContext } from "react";
+import API from "../services/api";
+import { Link, useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import AuthContext from "../context/AuthContext";
+
+const Login = () => {
+  const navigate = useNavigate();
+
+  const { setUser } = useContext(AuthContext);
+
+  const [loading, setLoading] = useState(false);
+
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  });
+
+  const changeHandler = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const submitHandler = async (e) => {
+    e.preventDefault();
+
+    try {
+      setLoading(true);
+
+      const response = await API.post("/auth/login " , formData);
+
+      localStorage.setItem("user", JSON.stringify(response.data.user));
+
+      setUser(response.data.user);
+
+      toast.success(response.data.message);
+
+      navigate("/dashboard");
+    } catch (error) {
+      console.log(error);
+
+      toast.error(error.response?.data?.message || "Login failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className=" min-h-screen flex   items-center justify-center bg-gradient-to-br from-slate-950 via-gray-900 to-black ">
+      <div className=" w-[450px] h-[450px] gap-3 p-4 flex flex-col  bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl shadow-2xl  text-white relative z-10 ">
+        <div className="flex justify-center ">
+          <div className=" w-24 h-14 rounded-2xl bg-blue-600 flex items-center justify-center text-2xl font-bold shadow-lg ">
+            Learn
+          </div>
+        </div>
+
+        <div className="text-center ">
+          <h1 className=" text-4xl font-bold ">Welcome Back</h1>
+
+          <p className=" text-gray-300 text-sm mt-3 ">
+            Login to continue your learning journey
+          </p>
+        </div>
+
+        <form onSubmit={submitHandler} className="space-y-5 flex flex-col">
+          <div className="flex flex-col  ">
+            <label className=" text-sm text-gray-300 ">Email Address</label>
+
+            <input
+              type="email"
+              name="email"
+              value={formData.email}
+              placeholder="Enter your email"
+              onChange={changeHandler}
+              required
+              className=" text-center h-10 bg-white/10 border border-gray-600 outline-none placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/40 transition "
+            />
+          </div>
+
+          <div className="flex flex-col  gap-2">
+            <label className=" text-sm text-gray-300 ">Password</label>
+
+            <input
+              type="password"
+              name="password"
+              value={formData.password}
+              placeholder="Enter your password"
+              onChange={changeHandler}
+              required
+              className=" h-10 text-center bg-white/10 border border-gray-600 outline-none placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/40 transition "
+            />
+          </div>
+
+          <button
+            disabled={loading}
+            className=" w-[90px] h-[40px] self-center rounded bg-blue-600 hover:bg-blue-700 transition-all duration-300 font-semibold text-lg shadow-lg hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed "
+          >
+            {loading ? "Logging in..." : "Login"}
+          </button>
+        </form>
+
+        <p className=" text-center text-gray-300 mt-6 text-sm ">
+          Don't have an account?
+          <Link
+            to="/register"
+            className=" text-blue-400 ml-2 hover:text-blue-300 hover:underline font-medium "
+          >
+            Register
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default Login;
