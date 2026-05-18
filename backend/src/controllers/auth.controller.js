@@ -32,7 +32,11 @@ let registerController = async (req, res) => {
       expiresIn: "1h",
     });
 
-    res.cookie("token", token);
+    res.cookie("token", token ,{
+      httpOnly: true,
+   secure: true,
+   sameSite: "none"
+    });
 
     return res.status(201).json({
       message: "Registration successful",
@@ -78,7 +82,11 @@ let loginController = async (req,res) => {
       expiresIn: "7d",
     });
 
-    res.cookie("token", token);
+    res.cookie("token", token , {
+      httpOnly: true,
+   secure: true,
+   sameSite: "none"
+    });
 
     return res.status(200).json({
       message: "User Login successful",
